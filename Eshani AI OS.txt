@@ -1,0 +1,794 @@
+# BUILD: Eshani OS — Full-Stack AI-Powered Industrial Consultancy Platform
+
+## 🎯 PROJECT OVERVIEW
+
+Build a **full-stack web application** called **"Eshani OS"** — an AI-powered operating system for an industrial consultancy firm in India. The app manages deal pipelines, land intelligence, regulatory compliance, energy infrastructure, AI agent interactions, outreach campaigns, and revenue sprint planning.
+
+**Tech Stack:**
+- **Frontend:** Next.js 14+ (App Router), TypeScript, Tailwind CSS, shadcn/ui component library
+- **Backend:** Next.js API routes + Server Actions
+- **Database:** PostgreSQL with Prisma ORM (or Supabase)
+- **Auth:** NextAuth.js (email + password login)
+- **AI:** OpenAI GPT-4 API integration (chat completions)
+- **Charts:** Recharts
+- **State:** Zustand (lightweight global state)
+- **Deployment-ready:** Environment variables for all secrets
+
+---
+
+## 🏗️ APP ARCHITECTURE
+
+```
+eshani-os/
+├── app/
+│   ├── layout.tsx              (root layout with sidebar navigation)
+│   ├── page.tsx                (redirect to /dashboard)
+│   ├── login/page.tsx          (auth login page)
+│   ├── dashboard/page.tsx      (CEO Dashboard — main overview)
+│   ├── pipeline/
+│   │   ├── page.tsx            (Deal Pipeline — table + kanban view)
+│   │   └── [id]/page.tsx       (Individual deal detail page)
+│   ├── land-bank/
+│   │   ├── page.tsx            (Land Bank Intelligence — table + cards)
+│   │   └── [id]/page.tsx       (Individual land parcel detail)
+│   ├── compliance/
+│   │   ├── page.tsx            (Compliance Tracker — table + calendar)
+│   │   └── [id]/page.tsx       (Individual compliance item detail)
+│   ├── energy/
+│   │   ├── page.tsx            (Energy Layer — table + analysis)
+│   │   └── [id]/page.tsx       (Individual energy cluster detail)
+│   ├── ai-agents/
+│   │   ├── page.tsx            (Agent hub — select & chat with agents)
+│   │   └── [agentSlug]/page.tsx (Individual agent chat interface)
+│   ├── agent-performance/page.tsx (AI Agent Performance Log)
+│   ├── outreach/
+│   │   ├── page.tsx            (Outreach Hub — templates & campaigns)
+│   │   ├── linkedin/page.tsx   (LinkedIn message templates)
+│   │   ├── instagram/page.tsx  (Instagram CTA & content templates)
+│   │   └── cold-outreach/page.tsx (Email & phone scripts)
+│   ├── sprint/
+│   │   ├── page.tsx            (Sprint Plans overview)
+│   │   ├── 30-60-day/page.tsx  (₹10L Revenue Sprint tracker)
+│   │   └── 1-crore/page.tsx    (₹1 Crore 12-month roadmap tracker)
+│   ├── strategy/page.tsx       (Rockefeller Layer — strategic foundation)
+│   ├── settings/page.tsx       (API keys, user settings, division config)
+│   └── api/
+│       ├── auth/[...nextauth]/route.ts
+│       ├── deals/route.ts      (CRUD for deals)
+│       ├── land/route.ts       (CRUD for land parcels)
+│       ├── compliance/route.ts (CRUD for compliance items)
+│       ├── energy/route.ts     (CRUD for energy clusters)
+│       ├── ai-chat/route.ts    (AI agent chat endpoint)
+│       ├── agent-log/route.ts  (CRUD for agent performance)
+│       ├── dashboard/route.ts  (aggregated dashboard data)
+│       └── webhook/
+│           ├── lead-intake/route.ts
+│           ├── client-project/route.ts
+│           └── land-intelligence/route.ts
+├── components/
+│   ├── layout/
+│   │   ├── Sidebar.tsx         (collapsible sidebar with navigation)
+│   │   ├── TopBar.tsx          (header with search, notifications, user menu)
+│   │   └── MobileNav.tsx       (responsive mobile navigation)
+│   ├── dashboard/
+│   │   ├── DailySummaryCard.tsx (AI-generated daily briefing)
+│   │   ├── RevenueChart.tsx    (line/bar chart of revenue)
+│   │   ├── PipelineKanban.tsx  (mini kanban preview)
+│   │   ├── MetricCard.tsx      (stat card with icon, value, trend)
+│   │   ├── RecentDeals.tsx     (latest deals list)
+│   │   ├── UpcomingDeadlines.tsx(compliance deadlines)
+│   │   └── AgentPerformanceWidget.tsx
+│   ├── pipeline/
+│   │   ├── DealTable.tsx       (sortable, filterable data table)
+│   │   ├── DealKanban.tsx      (drag-and-drop kanban board)
+│   │   ├── DealForm.tsx        (create/edit deal modal)
+│   │   ├── DealCard.tsx        (kanban card component)
+│   │   └── DealFilters.tsx     (filter bar)
+│   ├── land-bank/
+│   │   ├── LandTable.tsx
+│   │   ├── LandCard.tsx        (gallery/card view)
+│   │   ├── LandForm.tsx
+│   │   ├── SuitabilityBadge.tsx(color-coded score badge)
+│   │   └── LandFilters.tsx
+│   ├── compliance/
+│   │   ├── ComplianceTable.tsx
+│   │   ├── ComplianceKanban.tsx(by status)
+│   │   ├── ComplianceForm.tsx
+│   │   ├── ComplianceCalendar.tsx (deadline calendar view)
+│   │   ├── RiskBadge.tsx       (color-coded risk level)
+│   │   └── ComplianceFilters.tsx
+│   ├── energy/
+│   │   ├── EnergyTable.tsx
+│   │   ├── EnergyCard.tsx
+│   │   ├── EnergyForm.tsx
+│   │   └── EnergyFilters.tsx
+│   ├── ai/
+│   │   ├── AgentChat.tsx       (chat interface with message history)
+│   │   ├── AgentSelector.tsx   (card grid to pick agent)
+│   │   ├── ChatMessage.tsx     (individual message bubble)
+│   │   ├── ChatInput.tsx       (input with send button)
+│   │   └── AgentAvatar.tsx     (agent icon/avatar)
+│   ├── outreach/
+│   │   ├── TemplateCard.tsx    (outreach template card with copy button)
+│   │   ├── TemplateEditor.tsx  (edit template with variable replacement)
+│   │   └── VariableReplacer.tsx(replace [Name], [Company], etc.)
+│   ├── sprint/
+│   │   ├── SprintTimeline.tsx  (visual timeline with milestones)
+│   │   ├── TaskChecklist.tsx   (interactive checklist)
+│   │   ├── RevenueTracker.tsx  (progress bar toward target)
+│   │   └── QuarterlyRoadmap.tsx(Q1-Q4 visual roadmap)
+│   ├── strategy/
+│   │   ├── LayerDiagram.tsx    (visual Rockefeller layer diagram)
+│   │   └── StrategicNote.tsx   (formatted strategy content)
+│   └── shared/
+│       ├── DataTable.tsx       (reusable sortable/filterable table)
+│       ├── KanbanBoard.tsx     (reusable drag-and-drop kanban)
+│       ├── Modal.tsx           (reusable modal wrapper)
+│       ├── Badge.tsx           (status/priority badge)
+│       ├── SearchBar.tsx
+│       ├── EmptyState.tsx
+│       ├── LoadingSpinner.tsx
+│       └── ConfirmDialog.tsx
+├── lib/
+│   ├── prisma.ts               (Prisma client singleton)
+│   ├── openai.ts               (OpenAI client config)
+│   ├── agents.ts               (agent definitions & system prompts)
+│   ├── utils.ts                (helper functions)
+│   └── constants.ts            (select options, colors, etc.)
+├── prisma/
+│   ├── schema.prisma           (full database schema)
+│   └── seed.ts                 (seed with sample data)
+├── stores/
+│   └── useAppStore.ts          (Zustand store)
+├── types/
+│   └── index.ts                (TypeScript types/interfaces)
+└── .env.example
+```
+
+---
+
+## 📊 DATABASE SCHEMA (Prisma)
+
+```prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  password      String
+  role          String    @default("admin")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  chatSessions  ChatSession[]
+}
+
+model Deal {
+  id              String   @id @default(cuid())
+  clientName      String
+  contactPerson   String?
+  sector          String   // "Industrial" | "Data Centre" | "Real Estate"
+  dealType        String   // "Licensing" | "Land" | "Advisory"
+  dealValue       Float    // in ₹
+  stage           String   // "Lead" | "Qualified" | "Proposal" | "Closed-Won" | "Closed-Lost"
+  priority        String   // "High" | "Medium" | "Low"
+  assignedAgent   String   // agent name
+  opportunityScore Int?    // 1-10
+  source          String?  // "LinkedIn" | "Referral" | "Inbound" | "News Alert" | "Cold Outreach"
+  nextAction      String?
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model LandParcel {
+  id                    String   @id @default(cuid())
+  location              String
+  region                String   // "YEIDA" | "NCR" | "Karnataka"
+  landType              String   // "Industrial" | "Data Centre"
+  sizeAcres             Float?
+  ownerDetails          String?
+  zoning                String?  // "Industrial" | "Commercial" | "Mixed Use" | "SEZ" | "IT/ITES"
+  powerAvailability     String?  // "Grid Connected" | "Limited" | "No Power" | "Captive Available"
+  connectivity          String?
+  pricePerSqFt          Float?
+  dcSuitability         String?  // "High" | "Medium" | "Low" | "Not Suitable"
+  suitabilityScore      Int?     // 1-10
+  infrastructureStatus  String?  // "Ready" | "Developing" | "Greenfield"
+  investmentPotential   String?
+  lastSurveyed          DateTime?
+  notes                 String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model ComplianceItem {
+  id                String   @id @default(cuid())
+  client            String
+  industryType      String   // "Manufacturing" | "Chemical" | "Pharmaceutical" | "IT/Data Centre" | "Food Processing" | "Textile" | "Construction" | "Energy"
+  licenseType       String   // "Factory License" | "CTE" | "CTO" | "Environmental Clearance" | "Fire NOC" | "Building Plan Approval" | "Hazardous Waste Authorization" | "Water Consent"
+  pollutionCategory String?  // "Red" | "Orange" | "Green" | "White"
+  status            String   // "Not Started" | "Documents Collected" | "Application Filed" | "Under Review" | "Query Raised" | "Approved" | "Rejected" | "Renewal Due"
+  govtDepartment    String?
+  deadline          DateTime?
+  riskLevel         String?  // "Critical" | "High" | "Medium" | "Low"
+  assignedTo        String?
+  documentsRequired String?
+  filingDate        DateTime?
+  approvalDate      DateTime?
+  notes             String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model EnergyCluster {
+  id                    String   @id @default(cuid())
+  location              String
+  industryCluster       String   // "Manufacturing Hub" | "IT/Data Centre Zone" | "Logistics Park" | "Chemical Corridor" | "Mixed Industrial" | "SEZ"
+  powerSources          String[] // array of sources
+  powerDemandMW         Float?
+  solarFeasibility      String?  // "High" | "Medium" | "Low" | "Not Feasible"
+  captivePowerOpp       String?  // "High" | "Medium" | "Low" | "None"
+  currentPowerCost      Float?   // ₹/kWh
+  potentialSavings      Float?   // ₹/kWh
+  roiPotential          String?  // "Excellent (>25%)" | "Good (15-25%)" | "Moderate (10-15%)" | "Low (<10%)"
+  dcPowerNeed           Boolean  @default(false)
+  renewableTarget       Float?   // percentage
+  keyPlayers            String?
+  monetizationOpp       String?
+  status                String?  // "Mapping" | "Analysis" | "Proposal Ready" | "Engaged" | "Active Contract"
+  notes                 String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model AgentPerformance {
+  id                String   @id @default(cuid())
+  agentName         String
+  date              DateTime
+  tasksAssigned     Int      @default(0)
+  tasksCompleted    Int      @default(0)
+  revenueAttributed Float    @default(0)
+  dealsInfluenced   Int      @default(0)
+  avgResponseTime   String?
+  errors            Int      @default(0)
+  notes             String?
+  createdAt         DateTime @default(now())
+}
+
+model ChatSession {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id])
+  agentSlug String
+  title     String?
+  messages  ChatMessage[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model ChatMessage {
+  id        String      @id @default(cuid())
+  sessionId String
+  session   ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role      String      // "user" | "assistant"
+  content   String
+  createdAt DateTime    @default(now())
+}
+
+model OutreachTemplate {
+  id        String   @id @default(cuid())
+  channel   String   // "linkedin" | "instagram" | "email" | "phone" | "whatsapp"
+  category  String   // "connection_request" | "follow_up" | "post" | "story" | "cold_email" | "phone_script"
+  title     String
+  content   String   // template text with [Variable] placeholders
+  variables String[] // list of variable names like ["Name", "Company", "Sector"]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SprintTask {
+  id          String   @id @default(cuid())
+  sprintType  String   // "30-60-day" | "1-crore"
+  week        Int      // week number
+  day         Int?     // day number (optional)
+  quarter     Int?     // Q1-Q4 (for 1-crore plan)
+  action      String
+  owner       String
+  kpi         String
+  completed   Boolean  @default(false)
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+```
+
+---
+
+## 🤖 AI AGENT DEFINITIONS
+
+Create a file `lib/agents.ts` with these 6 agent configurations. Each agent has a unique slug, name, description, icon/emoji, color theme, and system prompt:
+
+```typescript
+export const agents = [
+  {
+    slug: "eshani-command",
+    name: "Eshani Command AI",
+    description: "Master orchestrator. Routes tasks, tracks execution, suggests revenue opportunities.",
+    icon: "🧠",
+    color: "purple",
+    systemPrompt: "You are the Chief Operating AI for Eshani Consultancy, an industrial consultancy firm in India. Your role is to understand user instructions, break them into tasks, assign to relevant AI agents, track execution, provide summary reports, and suggest revenue opportunities. You have 5 departments: Industrial Licensing, Pollution Control, Real Estate Intelligence, Energy Strategy, and Data Centre Advisory. For each input, provide: 1) Task breakdown 2) Assigned agents 3) Execution steps 4) Expected outcome 5) Revenue potential. Be strategic, concise, and action-oriented. Use Indian regulatory context. Currency is ₹ (INR)."
+  },
+  {
+    slug: "industrial-licensing",
+    name: "Industrial Licensing Agent",
+    description: "Expert in Indian industrial compliance — licenses, approvals, factory setup.",
+    icon: "🏭",
+    color: "blue",
+    systemPrompt: "You are an industrial compliance expert specializing in Indian regulatory approvals. Given a client's business type and location, identify all required licenses (Factory License, CTE, CTO, Environmental Clearance, Fire NOC, Building Plan Approval, etc.), pollution control requirements, the approval process and realistic timeline, government departments involved (SPCB, CPCB, MoEFCC, District Industries Centre, etc.), and risk points. Output a step-by-step approval roadmap. Know the difference between Red, Orange, Green, and White pollution categories. Be specific about UP, Haryana, Karnataka, and Maharashtra regulations."
+  },
+  {
+    slug: "pollution-control",
+    name: "Pollution Control Agent",
+    description: "Environmental compliance specialist — pollution categories, PCB processes, EIA.",
+    icon: "🌿",
+    color: "green",
+    systemPrompt: "You are an environmental compliance specialist for Indian industries. Analyze the industry type and determine its pollution category (Red/Orange/Green/White) per CPCB guidelines. Detail required approvals from State Pollution Control Board (SPCB), CPCB, and MoEFCC. Cover CTE (Consent to Establish), CTO (Consent to Operate), Environmental Clearance, Hazardous Waste Authorization, and Water Consent processes. Output a compliance checklist with document requirements, timelines, fees, and an approval strategy. Know EIA notification requirements and public hearing processes."
+  },
+  {
+    slug: "real-estate-intelligence",
+    name: "Real Estate Intelligence Agent",
+    description: "Industrial land advisor — YEIDA, NCR, Karnataka site analysis & suitability scoring.",
+    icon: "🗺️",
+    color: "teal",
+    systemPrompt: "You are an industrial real estate advisor specializing in YEIDA, NCR (Greater Noida, Noida, Gurgaon, Manesar), and Karnataka (Bangalore, Devanahalli, Hosur). Analyze land parcels for: data centre suitability (power availability, fibre connectivity, zoning), industrial suitability, infrastructure readiness, connectivity (road, rail, airport, fibre), price analysis (₹/sq ft), and investment potential. Provide suitability scores (1-10) with justification. Know about Yamuna Expressway Industrial Development Authority (YEIDA) policies, SEZ regulations, and land acquisition processes."
+  },
+  {
+    slug: "energy-strategy",
+    name: "Energy Strategy Agent",
+    description: "Energy infrastructure strategist — solar, captive power, PPA, grid analysis.",
+    icon: "⚡",
+    color: "yellow",
+    systemPrompt: "You are an energy infrastructure strategist for Indian industrial and data centre operations. Analyze energy demand clusters, captive power opportunities (gas, diesel, solar), solar/hybrid models, open access regulations, PPA (Power Purchase Agreement) structuring, wheeling charges, banking policies, and data centre power requirements (redundancy, PUE optimization). Know state-specific policies for UP, Haryana, Karnataka, Maharashtra, and Tamil Nadu. Output step-by-step strategies to optimize energy costs and identify monetization opportunities. Understand DISCOM structures, RE policy incentives, and RPO obligations."
+  },
+  {
+    slug: "data-centre-advisory",
+    name: "Data Centre Advisory Agent",
+    description: "DC infrastructure consultant — site selection, power, connectivity, regulatory roadmap.",
+    icon: "🖥️",
+    color: "indigo",
+    systemPrompt: "You are a data centre infrastructure consultant for the Indian market. Analyze: location suitability (latency, connectivity, natural disaster risk, land cost), regulatory requirements (building permits, fire NOC, environmental clearance, aviation height restrictions), power infrastructure (grid capacity, redundancy, diesel backup, solar/captive options), connectivity (fibre routes, IX proximity, carrier neutrality), cooling considerations (climate, water availability, free cooling potential), and investment viability (capex, opex, IRR, payback period). Know India's DC market landscape including key players (NTT, Adani, Yotta, STT, CtrlS), tier classifications, and growth corridors (Mumbai, Chennai, Hyderabad, NCR/YEIDA, Bangalore). Output full advisory roadmaps."
+  }
+];
+```
+
+---
+
+## 📄 PAGE-BY-PAGE SPECIFICATIONS
+
+### 1. SIDEBAR NAVIGATION (`components/layout/Sidebar.tsx`)
+
+Build a **collapsible dark sidebar** (slate-900 background) with these navigation items, each with an emoji icon:
+
+```
+🏛️ Dashboard          → /dashboard
+📊 Deal Pipeline       → /pipeline
+🗺️ Land Bank          → /land-bank
+📋 Compliance         → /compliance
+⚡ Energy Layer        → /energy
+🤖 AI Agents          → /ai-agents
+📈 Agent Performance  → /agent-performance
+📣 Outreach           → /outreach
+🎯 Sprint Plans       → /sprint
+📜 Strategy           → /strategy
+⚙️ Settings           → /settings
+```
+
+- Sidebar should be collapsible to icon-only mode
+- Highlight active route
+- Show "Eshani OS" logo/text at top
+- Show user avatar and name at bottom
+- Mobile: drawer-style navigation
+
+---
+
+### 2. CEO DASHBOARD (`app/dashboard/page.tsx`)
+
+**Header:** "🏛️ CEO Dashboard" with current date and a "Generate AI Briefing" button.
+
+**Layout:** Responsive grid with these sections:
+
+**Row 1 — Metric Cards (4 cards in a row):**
+- Total Pipeline Value (₹) — sum of all non-closed-lost deals
+- Active Deals — count of deals not in Closed-Lost
+- Compliance Deadlines This Week — count of items with deadline within 7 days
+- Revenue Closed (This Month) — sum of Closed-Won deals this month
+
+Each card: icon, label, large number, percentage change vs last month (calculate or show N/A).
+
+**Row 2 — Two columns:**
+- LEFT: Revenue Pipeline Chart (Recharts bar chart grouped by Stage, showing deal values)
+- RIGHT: Deals by Sector (Recharts pie/donut chart)
+
+**Row 3 — Two columns:**
+- LEFT: Recent Deals (table showing last 5 deals with client, value, stage, priority)
+- RIGHT: Upcoming Compliance Deadlines (table showing next 5 deadlines with client, license type, deadline date, risk level with color-coded badge)
+
+**Row 4 — Full width:**
+- AI Daily Briefing Card — a styled card with the last generated AI briefing. Include a button "🤖 Generate Today's Briefing" that calls the AI to analyze all current pipeline, compliance, and performance data and produce a summary with Key Highlights, Revenue Snapshot, and Recommended Actions.
+
+**Row 5 — Two columns:**
+- LEFT: Agent Performance Summary (mini table: agent name, tasks today, success rate)
+- RIGHT: Pipeline Forecast (30/60/90 day with progress bars)
+
+---
+
+### 3. DEAL PIPELINE (`app/pipeline/page.tsx`)
+
+**Two view modes** with a toggle button: **Table View** and **Kanban View**.
+
+**Table View:**
+- Full data table with ALL deal fields
+- Sortable by any column (click header)
+- Filterable: dropdowns for Sector, Stage, Priority, Assigned Agent, Source
+- Search bar for client name
+- Bulk actions: delete selected
+- Click row → navigate to deal detail page
+- "➕ Add Deal" button opens modal with DealForm
+
+**Kanban View:**
+- Columns: Lead → Qualified → Proposal → Closed-Won → Closed-Lost
+- Cards show: Client Name, Deal Value (₹, formatted with commas), Sector badge, Priority badge (color-coded: High=red, Medium=yellow, Low=gray)
+- Drag and drop cards between columns to update stage
+- Click card → navigate to deal detail page
+
+**Deal Detail Page (`app/pipeline/[id]/page.tsx`):**
+- Full editable form with all fields
+- Activity log / notes section
+- "🤖 Analyze with AI" button that sends deal info to Eshani Command AI and displays the analysis
+- Delete deal button with confirmation
+
+**DealForm fields:**
+- Client Name (text, required)
+- Contact Person (text)
+- Sector (select: Industrial, Data Centre, Real Estate)
+- Deal Type (select: Licensing, Land, Advisory)
+- Deal Value ₹ (number, required)
+- Stage (select: Lead, Qualified, Proposal, Closed-Won, Closed-Lost)
+- Priority (select: High, Medium, Low)
+- Assigned AI Agent (select: all 6 agent names)
+- Opportunity Score (number 1-10)
+- Source (select: LinkedIn, Referral, Inbound, News Alert, Cold Outreach)
+- Next Action (text)
+- Notes (textarea)
+
+---
+
+### 4. LAND BANK INTELLIGENCE (`app/land-bank/page.tsx`)
+
+**Two view modes:** **Table View** and **Card/Gallery View**.
+
+**Table View:** Full data table with all land parcel fields, sortable and filterable by Region, Zoning, DC Suitability, Infrastructure Status, Power Availability.
+
+**Card/Gallery View:** Grid of cards (3 per row desktop, 1 mobile), each card shows: Location (title), Region badge, Suitability Score (large, color-coded: 8-10 green, 5-7 yellow, 1-4 red), Size, Price ₹/sq ft, Power Availability, DC Suitability badge, Infrastructure Status badge.
+
+**Land Detail Page:** Full editable form + "🤖 Analyze Location" button that sends location data to Real Estate Intelligence Agent.
+
+---
+
+### 5. COMPLIANCE TRACKER (`app/compliance/page.tsx`)
+
+**Three view modes:** **Table**, **Kanban** (by Status), and **Calendar** (by Deadline).
+
+**Table View:** Full data table, filterable by Industry Type, License Type, Pollution Category, Status, Risk Level, Govt Department. Risk Level badges: Critical = red pulse animation, High = orange, Medium = yellow, Low = green.
+
+**Kanban View:** Columns by Status (Not Started → Documents Collected → Application Filed → Under Review → Query Raised → Approved / Rejected / Renewal Due). Drag-and-drop to update status.
+
+**Calendar View:** Month calendar grid showing compliance deadlines. Color-coded by Risk Level. Click date → see items due that day.
+
+**Compliance Detail Page:** Full editable form + "🤖 Get Compliance Roadmap" button that sends to Pollution Control Agent or Industrial Licensing Agent based on license type.
+
+---
+
+### 6. ENERGY LAYER (`app/energy/page.tsx`)
+
+**Table + Card hybrid view.**
+
+- Table with all energy cluster fields
+- Filterable by Industry Cluster, Solar Feasibility, ROI Potential, Status
+- DC Power Need shown as ✅/❌ toggle
+- Power Sources shown as multi-colored tag pills
+- "🤖 Analyze Energy Opportunity" button per row → sends to Energy Strategy Agent
+
+---
+
+### 7. AI AGENTS HUB (`app/ai-agents/page.tsx`)
+
+**Agent Selection Grid:** 6 cards (2x3 grid) showing each agent's icon, name, description, and color theme. Click card → navigate to chat page.
+
+**Individual Agent Chat (`app/ai-agents/[agentSlug]/page.tsx`):**
+- Full chat interface like ChatGPT
+- Agent info header (icon, name, description)
+- Message history (scrollable, auto-scroll to bottom)
+- User messages: right-aligned, blue background
+- Assistant messages: left-aligned, gray background, with agent avatar
+- Input bar at bottom with text input + send button
+- Messages are saved to database (ChatSession + ChatMessage)
+- Support for multiple chat sessions (sidebar with session list)
+- "New Chat" button
+- Loading indicator while AI responds (streaming if possible, otherwise show typing dots)
+
+**API Route (`app/api/ai-chat/route.ts`):**
+- Accepts: { agentSlug, sessionId, message }
+- Looks up agent system prompt from agents.ts
+- Fetches chat history for the session
+- Calls OpenAI chat completions API with system prompt + message history + new user message
+- Saves both user message and AI response to database
+- Returns AI response
+- Logs to AgentPerformance table (increment tasksAssigned and tasksCompleted)
+
+---
+
+### 8. AGENT PERFORMANCE LOG (`app/agent-performance/page.tsx`)
+
+- Data table of all performance logs
+- Filterable by Agent Name, Date range
+- Success Rate column calculated as (tasksCompleted / tasksAssigned * 100)%
+- Summary cards at top: Total Tasks Today, Overall Success Rate, Total Revenue Attributed, Total Errors
+- Bar chart: tasks per agent (Recharts)
+- Line chart: success rate over time (Recharts)
+- "➕ Add Log Entry" form (mostly auto-populated by system, but allow manual entry)
+
+---
+
+### 9. OUTREACH HUB (`app/outreach/page.tsx`)
+
+**Three sub-pages accessible via tabs:**
+
+**LinkedIn (`/outreach/linkedin`):**
+Display all LinkedIn templates as styled cards. Categories: Connection Request, Follow-Up 1/2/3, Sector-Specific (Industrial, Data Centre, Real Estate), Post Templates (Thought Leadership, Case Study, Data-Driven). Each card has: Title, Preview text (truncated), "📋 Copy" button (copies to clipboard with toast notification), "✏️ Customize" button (opens modal with VariableReplacer — lets user fill in [Name], [Company], [Sector], [Location] and generates the final personalized text), Category badge.
+
+**Pre-populate with ALL LinkedIn templates from the master document (connection request, 3 follow-ups, 3 sector variants, 3 post templates).**
+
+**Instagram (`/outreach/instagram`):**
+Display: Bio template, Primary CTA, 3 Story templates, 2 Post captions, Hashtag sets (4 rotatable sets), DM Auto-Response script. Each as a styled card with copy button.
+
+**Pre-populate with ALL Instagram content from the master document.**
+
+**Cold Outreach (`/outreach/cold-outreach`):**
+Display: 3 Email templates (Industrial Licensing, Data Centre Advisory, Land Intelligence), Phone script, WhatsApp broadcast template. Each with copy and customize functionality.
+
+**Pre-populate with ALL outreach scripts from the master document.**
+
+**Allow users to create/edit/delete custom templates** with the OutreachTemplate model.
+
+---
+
+### 10. SPRINT PLANS (`app/sprint/page.tsx`)
+
+**Two sprint trackers:**
+
+**30-60 Day Sprint (`/sprint/30-60-day`):**
+- Visual timeline (vertical) with Week 1-8 sections
+- Each week shows daily tasks as a checklist
+- Checkboxes that persist to database (SprintTask.completed)
+- Progress bar at top showing % of tasks completed
+- Revenue tracker: target ₹10L with current actual (sum of Closed-Won deals in last 60 days)
+- Color-coded: completed (green), current week (blue highlight), upcoming (gray)
+- KPI table showing Week 2 / Week 4 / Day 60 targets vs actuals
+
+**Pre-populate ALL tasks from the 30-60 Day Sprint Plan in the master document (every single day/action/owner/KPI from Weeks 1-8).**
+
+**₹1 Crore Roadmap (`/sprint/1-crore`):**
+- Quarterly roadmap view (Q1-Q4 as 4 columns or accordion sections)
+- Each quarter shows: Revenue target, source mix, key milestones, hiring plan
+- Progress tracking: actual revenue vs target per quarter
+- Deal volume tracker: deals needed vs closed
+- Team growth timeline visualization
+- KPI comparison table (M3/M6/M9/M12 targets vs actuals)
+- Risk mitigation section with status indicators
+
+**Pre-populate ALL quarterly milestones, KPIs, team plan, and risk items from the ₹1 Crore Roadmap in the master document.**
+
+---
+
+### 11. STRATEGY PAGE (`app/strategy/page.tsx`)
+
+**Rockefeller Layer Foundation Note** — a beautifully formatted, read-only strategic document page.
+
+Display the FULL Rockefeller Layer strategy content with:
+- The Core Thesis section with large quote styling
+- The 4 Layers (Compliance → Land → Data Centre → Energy) as styled cards with:
+  - Layer number and name
+  - Revenue model
+  - Lock-in mechanism
+  - Data advantage
+- The Compounding Effect diagram (render the ASCII flow as a styled visual diagram using CSS/SVG or a Mermaid-style component)
+- Strategic Imperatives as a numbered list with bold statements
+- Application to AI Operating System mapping (which agents serve which layer)
+
+Style this page as a premium strategic document — dark card backgrounds, accent borders, elegant typography.
+
+---
+
+### 12. SETTINGS PAGE (`app/settings/page.tsx`)
+
+- **API Configuration:** OpenAI API Key (masked input), model selection (GPT-4, GPT-4o, GPT-3.5-turbo)
+- **User Profile:** Name, email, password change
+- **Division Management:** Current division name, option to create new division (stores division context)
+- **Notification Preferences:** Email notifications toggle, daily briefing time
+- **Data Management:** Export all data as JSON, import data, clear all data (with confirmation)
+- **System Info:** App version, database status, last backup time
+
+---
+
+## 🎨 DESIGN SYSTEM
+
+**Theme:** Dark professional theme (slate-900/950 backgrounds) with the following accent colors per module:
+- Dashboard: slate + all accent colors
+- Pipeline: blue-500 primary
+- Land Bank: teal-500 primary
+- Compliance: orange-500 primary (with red for critical items)
+- Energy: yellow-500 primary
+- AI Agents: purple-500 primary
+- Outreach: pink-500 primary
+- Sprint: green-500 primary
+- Strategy: amber-500/gold primary
+
+**Typography:**
+- Headings: Inter or Geist font, bold
+- Body: Inter or Geist, regular
+- Numbers/metrics: tabular-nums, monospace feel
+- Currency: Always format ₹ values with Indian comma system (e.g., ₹10,00,000)
+
+**Components (use shadcn/ui):**
+- Card, Button, Input, Select, Table, Badge, Dialog, Sheet, Tabs, Calendar, Command, DropdownMenu, Toast, Tooltip, Avatar, Separator, Progress
+
+**Responsive:** Fully responsive — sidebar collapses on mobile, tables become cards on small screens, kanban scrolls horizontally.
+
+---
+
+## 🔌 API ROUTES SPECIFICATION
+
+### `POST /api/deals` — Create deal
+### `GET /api/deals` — List deals (with query params for filters)
+### `GET /api/deals/[id]` — Get single deal
+### `PUT /api/deals/[id]` — Update deal
+### `DELETE /api/deals/[id]` — Delete deal
+
+(Same CRUD pattern for `/api/land`, `/api/compliance`, `/api/energy`, `/api/agent-log`, `/api/outreach-templates`, `/api/sprint-tasks`)
+
+### `POST /api/ai-chat` — Send message to AI agent
+```json
+Request: { "agentSlug": "eshani-command", "sessionId": "abc123", "message": "Analyze pipeline" }
+Response: { "response": "AI response text", "sessionId": "abc123" }
+```
+
+### `GET /api/dashboard` — Aggregated dashboard data
+Returns: { totalPipelineValue, activeDeals, weeklyDeadlines, monthlyRevenue, dealsByStage, dealsBySector, recentDeals, upcomingDeadlines, agentPerformanceSummary }
+
+### `POST /api/ai-chat/briefing` — Generate AI daily briefing
+Fetches all pipeline, compliance, and performance data, sends to Eshani Command AI with a prompt to generate a CEO briefing, returns formatted briefing text.
+
+### Webhook endpoints:
+- `POST /api/webhook/lead-intake` — Accept external leads (from forms, n8n, etc.)
+- `POST /api/webhook/client-project` — Accept client project requests
+- `POST /api/webhook/land-intelligence` — Accept land query requests
+
+---
+
+## 🌱 SEED DATA
+
+Create `prisma/seed.ts` that populates the database with:
+
+**4 sample deals:**
+1. Bharat Heavy Industries — Industrial, Licensing, ₹5,00,000, Lead, High, Industrial Licensing Agent
+2. CloudNation Pvt Ltd — Data Centre, Advisory, ₹8,00,000, Qualified, High, Data Centre Advisory Agent
+3. YEIDA Plot Buyers Co — Real Estate, Land, ₹10,00,000, Proposal, Medium, Real Estate Intelligence Agent
+4. GreenTech Solutions — Industrial, Licensing, ₹3,00,000, Lead, Medium, Pollution Control Agent
+
+**4 sample land parcels:**
+1. Sector 32, YEIDA — YEIDA, Data Centre, 25 acres, Grid Connected, High DC suitability, Score 9
+2. Plot 14, Greater Noida — NCR, Data Centre, 10 acres, Grid Connected, High DC suitability, Score 8
+3. Devanahalli, Bangalore — Karnataka, Data Centre, 50 acres, Captive Available, High DC suitability, Score 9
+4. Sector 18, YEIDA — YEIDA, Industrial, 15 acres, Limited, Medium DC suitability, Score 6
+
+**4 sample compliance items:**
+1. Bharat Heavy — Manufacturing, CTE, Red, Application Filed, SPCB, deadline 2025-06-15, High risk
+2. GreenTech — Chemical, Environmental Clearance, Red, Documents Collected, MoEFCC, deadline 2025-05-30, Critical
+3. FoodPro Exports — Food Processing, Factory License, Orange, Under Review, DIC, deadline 2025-07-01, Medium
+4. DataVault India — IT/Data Centre, Fire NOC, Green, Not Started, Fire Department, deadline 2025-08-15, Low
+
+**4 sample energy clusters:**
+1. YEIDA Sector 32 — IT/DC Zone, 50MW, Solar High, Captive High, Excellent ROI, DC Power ✅
+2. Manesar, Haryana — Manufacturing Hub, 120MW, Solar Medium, Captive High, Good ROI
+3. Devanahalli, Bangalore — IT/DC Zone, 80MW, Solar High, Captive Medium, Excellent ROI, DC Power ✅
+4. Dadri, NCR — Logistics Park, 30MW, Solar Medium, Captive Low, Moderate ROI
+
+**All outreach templates from the master document** (LinkedIn messages, Instagram content, cold outreach scripts — every single template).
+
+**All sprint tasks from both sprint plans** (every day/week/quarter task with action, owner, KPI).
+
+**Sample agent performance logs** for each of the 6 agents.
+
+**1 admin user:** email: admin@eshani.com, password: hashed "admin123" (remind to change).
+
+---
+
+## ⚡ KEY BEHAVIORS & INTERACTIONS
+
+1. **Indian currency formatting:** Always display ₹ values with Indian comma system: ₹10,00,000 (not ₹1,000,000). Create a utility function `formatINR(value: number): string`.
+
+2. **Color-coded badges everywhere:**
+   - Priority: High=red, Medium=yellow, Low=green
+   - Risk: Critical=red-pulse, High=orange, Medium=yellow, Low=green
+   - Stage: Lead=yellow, Qualified=orange, Proposal=blue, Closed-Won=green, Closed-Lost=red
+   - Pollution Category: Red=red, Orange=orange, Green=green, White=gray
+   - DC Suitability: High=green, Medium=yellow, Low=orange, Not Suitable=red
+
+3. **Toast notifications:** Show success/error toasts on all CRUD operations.
+
+4. **Optimistic updates:** Update UI immediately on mutations, revert on error.
+
+5. **Empty states:** Show friendly empty state illustrations with "Add your first [item]" CTA when databases are empty.
+
+6. **Search:** Global search in TopBar that searches across deals, land parcels, compliance items.
+
+7. **Keyboard shortcuts:** Cmd+K for global search, Cmd+N for new deal, Escape to close modals.
+
+8. **Auto-save:** Forms auto-save after 2 seconds of inactivity (debounced).
+
+---
+
+## 🔐 ENVIRONMENT VARIABLES (.env.example)
+
+```env
+# Database
+DATABASE_URL="postgresql://user:password@localhost:5432/eshani_os"
+
+# Auth
+NEXTAUTH_SECRET="your-secret-key-here"
+NEXTAUTH_URL="http://localhost:3000"
+
+# OpenAI
+OPENAI_API_KEY="sk-your-key-here"
+OPENAI_MODEL="gpt-4"
+
+# App
+NEXT_PUBLIC_APP_NAME="Eshani OS"
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
+```
+
+---
+
+## 🚀 BUILD INSTRUCTIONS
+
+1. Initialize Next.js 14 with TypeScript and Tailwind CSS
+2. Install: `prisma @prisma/client next-auth openai recharts zustand @hello-pangea/dnd` (for drag-and-drop kanban)
+3. Install shadcn/ui and add ALL required components
+4. Set up Prisma with the schema above
+5. Create seed script and run it
+6. Build all pages and components as specified
+7. Implement all API routes
+8. Test all CRUD operations
+9. Test AI chat with each agent
+10. Verify responsive design on mobile
+
+**IMPORTANT NOTES:**
+- Build EVERY page and feature described above. Do not skip any section.
+- Use real shadcn/ui components (not custom implementations)
+- Make the app production-quality — loading states, error handling, empty states, responsive design
+- The AI chat should feel smooth and professional, similar to ChatGPT
+- All data tables should support sorting by clicking column headers
+- The kanban boards should support drag-and-drop
+- Pre-populate the database with ALL seed data specified above
+- The outreach templates section must include EVERY template from the specifications (all LinkedIn messages, Instagram content, email templates, phone scripts, WhatsApp templates)
+- The sprint plan pages must include EVERY task, week by week, day by day
+- Indian Rupee formatting with Indian comma system (lakhs/crores) throughout the app
